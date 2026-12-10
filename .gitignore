@@ -1,0 +1,17 @@
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+*.iml
+
+# Signing material never goes in the repo
+*.jks
+*.keystore
+keystore.properties
+
+# Release artifacts
+*.apk
+*.aab

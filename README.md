@@ -21,3 +21,42 @@ Turn it off in Settings > RedGet updates.
 1. Edit `redget` and change `VERSION = "x.y.z"`.
 2. Run `./release.sh` (rewrites `version.json` and builds the `.deb`).
 3. `git add -A && git commit -m "RedGet x.y.z" && git push`.
+
+## Android app
+
+The Android rewrite lives in `android/` and is a separate Gradle project (Jetpack Compose,
+Kotlin, minSdk 31, targetSdk 37). It shares nothing with the desktop app: the desktop
+`release.sh`, `version.json`, `redget` and `packaging/` are untouched by Android releases, and
+Android versions must never be written into `version.json` (the installed desktop app
+self-updates from that file).
+
+### Versions
+Every published Android build bumps the version. `versionCode` is a monotonic integer and always
+increases by exactly 1; `versionName` is the semver that becomes the tag `android-<version>`.
+`scripts/release.sh` performs both edits itself, so do not bump by hand.
+
+### Signing
+All Android builds are signed with one permanent release key. Updates only install over the
+previous build if the signing certificate matches, so the key must never be regenerated.
+
+- Keystore: `redget-release.jks`, RSA 4096, alias `redget`, valid until 2051-12-04.
+- Certificate SHA-256: `24:10:01:EF:09:27:39:97:DD:61:DF:0E:A6:FC:26:EE:F8:24:FB:C1:DE:39:56:80:68:E5:28:CE:68:11:ED:AF`
+- The keystore and its passwords are kept in the password vault, never in this repository.
+  `.gitignore` excludes `*.jks`, `*.keystore` and `keystore.properties`.
+
+Verify any published APK against that fingerprint:
+
+    apksigner verify --print-certs redget-x.y.z.apk
+
+### Cutting a release
+1. Export the secrets for this shell only:
+   `REDGET_GITHUB_TOKEN`, `REDGET_KEYSTORE_B64` (base64 of the keystore) or `REDGET_KEYSTORE_FILE`,
+   `REDGET_KEYSTORE_PASSWORD`, and optionally `REDGET_KEY_ALIAS`.
+2. Run `scripts/release.sh 0.1.2`.
+   It bumps `versionCode` and `versionName`, builds `:app:assembleRelease`, creates the GitHub
+   release tagged `android-0.1.2`, uploads `redget-0.1.2.apk`, and fails if the uploaded size
+   does not match the local file.
+3. Commit the version bump: `git add android/app/build.gradle.kts && git commit -m "android: 0.1.2"`.
+
+Release builds run R8. On a slow machine that pass takes minutes and can be skipped for a test
+build with `scripts/release.sh 0.1.2 --no-minify` (much larger APK, same signature).
