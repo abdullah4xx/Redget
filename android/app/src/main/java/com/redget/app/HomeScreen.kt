@@ -2,6 +2,7 @@ package com.redget.app
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,25 +25,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.core.GlassDimensions
 import com.kyant.capsule.ContinuousRoundedRectangle
 import io.github.neoruaa.glasmio.core.IosTypography
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
-import io.github.neoruaa.glasmio.icons.SfIcon
-import io.github.neoruaa.glasmio.icons.SfSymbol
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import io.github.neoruaa.glasmio.ui.GlasmioButtonSize
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioListRow
-import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
-import io.github.neoruaa.glasmio.ui.GlasmioTabItem
 import io.github.neoruaa.glasmio.ui.GlasmioTextField
 import io.github.neoruaa.glasmio.ui.GlasmioTopBar
 
@@ -79,7 +78,7 @@ fun RedGetHome() {
                         modifier = Modifier.statusBarsPadding(),
                         actions = {
                             GlasmioIconButton(onClick = {}) {
-                                SfIcon(SfSymbol.Search, "Search", size = 21.dp)
+                                SfVector(R.drawable.ic_search, "Search", 21.dp, colors.content)
                             }
                         },
                     )
@@ -156,7 +155,7 @@ fun RedGetHome() {
                                                             .clip(ContinuousRoundedRectangle(11.dp))
                                                             .background(Color.Black.copy(alpha = 0.52f)),
                                                         contentAlignment = Alignment.Center,
-                                                    ) { SfIcon(SfSymbol.PlayFilled, null, size = 10.dp, tint = Color.White) }
+                                                    ) { SfVector(R.drawable.ic_play_fill, null, 10.dp, Color.White) }
                                                 }
                                             }
                                         },
@@ -165,22 +164,64 @@ fun RedGetHome() {
                             }
                         }
                     }
-                    GlasmioNavigationBar(
-                        items = listOf(
-                            GlasmioTabItem(0, "Home", SfSymbol.HouseFilled),
-                            GlasmioTabItem(1, "Downloads", SfSymbol.Download),
-                            GlasmioTabItem(2, "History", SfSymbol.Clock),
-                            GlasmioTabItem(3, "Settings", SfSymbol.Gearshape),
-                        ),
-                        selectedKey = selectedTab,
+                    RedGetTabBar(
+                        selected = selectedTab,
                         onSelected = { selectedTab = it },
-                        onExpand = {},
-                        compactProgress = compactProgress,
-                        compactSize = 48.dp,
                         modifier = Modifier.navigationBarsPadding(),
                     )
                 }
             },
         )
+    }
+}
+
+/** Apple SF Symbols artwork, shipped as local vector drawables (SF Symbols SVG paths). */
+@Composable
+private fun SfVector(iconRes: Int, contentDescription: String?, size: Dp, tint: Color) {
+    Image(
+        painter = painterResource(iconRes),
+        contentDescription = contentDescription,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = Modifier.size(size),
+    )
+}
+
+private data class TabEntry(val label: String, val icon: Int)
+
+/** Floating capsule tab bar, replacing GlasmioNavigationBar so the app carries no symbol pack. */
+@Composable
+private fun RedGetTabBar(selected: Int, onSelected: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val colors = GlasmioTheme.colors
+    val tabs = listOf(
+        TabEntry("Home", R.drawable.ic_house_fill),
+        TabEntry("Downloads", R.drawable.ic_download),
+        TabEntry("History", R.drawable.ic_clock),
+        TabEntry("Settings", R.drawable.ic_gearshape),
+    )
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(52.dp)
+            .clip(ContinuousRoundedRectangle(26.dp))
+            .background(colors.elevatedBackground),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tabs.forEachIndexed { index, tab ->
+            val isSelected = index == selected
+            val tint = if (isSelected) colors.accent else colors.secondaryContent
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .clickable { onSelected(index) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                SfVector(tab.icon, tab.label, 21.dp, tint)
+                Spacer(Modifier.height(2.dp))
+                Text(tab.label, style = IosTypography.caption2, color = tint)
+            }
+        }
     }
 }

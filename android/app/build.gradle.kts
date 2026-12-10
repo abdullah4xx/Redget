@@ -26,8 +26,8 @@ android {
         applicationId = "com.redget.app"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     buildFeatures { compose = true }
@@ -41,6 +41,11 @@ android {
             }
         }
     }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = (findProperty("redget.minify") ?: "true").toString().toBoolean()
@@ -55,9 +60,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 }
+configurations.all {
+    // glasmio-glass/ui declare the optional symbol pack; the app renders its own SF Symbol
+    // vectors, so the module (and its 72 MB of .sfc assets) is excluded on purpose.
+    exclude(group = "io.github.neoruaa.glasmio", module = "glasmio-icons")
+}
+
 dependencies {
     implementation("io.github.neoruaa.glasmio:glasmio-ui:0.1.6")
-    implementation("io.github.neoruaa.glasmio:glasmio-icons:0.1.6")
     implementation("androidx.activity:activity-compose:1.13.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")

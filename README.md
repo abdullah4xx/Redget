@@ -60,3 +60,24 @@ Verify any published APK against that fingerprint:
 
 Release builds run R8. On a slow machine that pass takes minutes and can be skipped for a test
 build with `scripts/release.sh 0.1.2 --no-minify` (much larger APK, same signature).
+
+### Building Android releases in CI
+`.github/workflows/android-release.yml` builds and publishes the Android app on GitHub Actions,
+either from a manual run (Actions -> Android release -> Run workflow, with the version name) or by
+pushing a tag named `android-x.y.z`. It runs on JDK 21, installs the SDK platform and build tools,
+restores the release keystore from secrets, builds with R8 minification and resource shrinking on,
+checks that the APK is under 40 MB and contains no Glasmio symbol packs, then creates the release and
+uploads the APK. `versionCode` still increments by one per release because the workflow calls
+`android/scripts/release.sh`, which owns the bump.
+
+Repository secrets the workflow expects (Settings -> Secrets and variables -> Actions):
+
+| Secret | Contents |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | base64 of `redget-release.jks` (`base64 -w0 redget-release.jks`) |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore (store) password |
+| `ANDROID_KEY_PASSWORD` | key password for the `redget` alias |
+| `ANDROID_KEY_ALIAS` | `redget` |
+
+The workflow only runs on `workflow_dispatch` and on `android-*` tag pushes, so pull requests,
+including forks, can never start a signing build. Nothing in it echoes a secret.
