@@ -1,3 +1,5 @@
+**English** · [العربية](README.ar.md)
+
 # RedGet
 
 Video/audio downloader (PyQt6 front-end for yt-dlp). Paste a link, see the video, pick a quality, download.
