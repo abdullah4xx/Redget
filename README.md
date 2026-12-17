@@ -83,3 +83,9 @@ Repository secrets the workflow expects (Settings -> Secrets and variables -> Ac
 
 The workflow only runs on `workflow_dispatch` and on `android-*` tag pushes, so pull requests,
 including forks, can never start a signing build. Nothing in it echoes a secret.
+
+## License
+
+GNU General Public License v3.0. See [LICENSE](LICENSE).
+
+RedGet is built with PyQt6, which is distributed under the GPL v3, so the project is licensed GPL-3.0 rather than MIT.
