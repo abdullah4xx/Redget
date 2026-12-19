@@ -1,3 +1,0 @@
--dontwarn io.github.neoruaa.glasmio.icons.**
--dontoptimize
--dontobfuscate
